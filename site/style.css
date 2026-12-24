@@ -1,0 +1,18 @@
+body {
+  font-family: system-ui, sans-serif;
+  line-height: 1.6;
+  color: #1f2933;
+  max-width: 720px;
+  margin: 0 auto;
+  padding: 24px;
+}
+header {
+  border-bottom: 3px solid #0b6e99;
+  margin-bottom: 24px;
+}
+h1 { margin-bottom: 0; }
+h2 { color: #0b6e99; }
+footer {
+  border-top: 1px solid #d5dbe1;
+  margin-top: 32px;
+}
