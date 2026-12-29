@@ -16,3 +16,23 @@ footer {
   border-top: 1px solid #d5dbe1;
   margin-top: 32px;
 }
+a { color: #0b6e99; }
+img {
+  display: block;
+  width: 100%;
+  height: auto;
+  margin: 16px 0;
+  border: 1px solid #d5dbe1;
+  border-radius: 6px;
+}
+table {
+  width: 100%;
+  border-collapse: collapse;
+}
+th, td {
+  padding: 8px 12px 8px 0;
+  border-bottom: 1px solid #d5dbe1;
+  text-align: left;
+  vertical-align: top;
+}
+td:first-child { white-space: nowrap; }

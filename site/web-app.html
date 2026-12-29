@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Highly available web app on AWS | Abdelrahman Mohamed Zain Elabdeen</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header>
+    <p><a href="index.html">← Back to my resume</a></p>
+    <h1>Highly available web app on AWS</h1>
+    <p>Two servers in two Availability Zones, behind a load balancer</p>
+  </header>
+
+  <main>
+    <section>
+      <p>I built a small Python web app on AWS, then stopped one of its servers to see what would happen. The site still answered from the other server, and AWS launched a replacement by itself.</p>
+      <p>There is no live demo. Running it cost about $3 a day, so I deleted it after testing.</p>
+    </section>
+
+    <section>
+      <h2>Architecture</h2>
+      <a href="images/web-app-architecture.png"><img src="images/web-app-architecture.png" width="1440" height="974" alt="Visitors reach a load balancer in the public subnets. It sends them to two EC2 servers in private subnets, which use one private MySQL database. A CloudWatch alarm sends an email through SNS."></a>
+    </section>
+
+    <section>
+      <h2>How it works</h2>
+      <ul>
+        <li><strong>Load balancer:</strong> the only part open to the internet. It sends each request to a healthy server.</li>
+        <li><strong>Servers:</strong> EC2 instances in private subnets, running a Flask app.</li>
+        <li><strong>Auto Scaling:</strong> keeps at least two servers running and replaces a failed one.</li>
+        <li><strong>Database:</strong> a private RDS MySQL database that both servers share.</li>
+        <li><strong>Alerts:</strong> CloudWatch and SNS send an email when fewer than two servers are healthy.</li>
+      </ul>
+    </section>
+
+    <section>
+      <h2>The failure test</h2>
+      <p>Before the test, both servers were healthy and shared one database.</p>
+      <a href="images/web-app-two-servers.png"><img src="images/web-app-two-servers.png" width="1440" height="1080" loading="lazy" alt="The site answering from each Availability Zone, and both servers marked healthy"></a>
+      <p>Then I stopped the server in <code>eu-north-1a</code> on 28 December 2026. Times are in Riyadh (UTC+3).</p>
+      <table>
+        <thead>
+          <tr><th scope="col">Time</th><th scope="col">What happened</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>10:03:34 PM</td><td>Auto Scaling took the stopped server out of service</td></tr>
+          <tr><td>10:03:36 PM</td><td>Auto Scaling started launching a replacement</td></tr>
+          <tr><td>10:04 PM</td><td>The site was answering from the server in <code>eu-north-1b</code></td></tr>
+          <tr><td>10:05 PM</td><td>The alarm email arrived</td></tr>
+        </tbody>
+      </table>
+      <a href="images/web-app-failure-test.png"><img src="images/web-app-failure-test.png" width="1440" height="1080" loading="lazy" alt="Auto Scaling activity showing the replacement, and the site still answering from eu-north-1b"></a>
+      <a href="images/web-app-alarm-email.png"><img src="images/web-app-alarm-email.png" width="1440" height="1080" loading="lazy" alt="The CloudWatch alarm email saying that fewer than two servers were healthy"></a>
+    </section>
+
+    <section>
+      <h2>Security choices</h2>
+      <ul>
+        <li>Each layer accepted traffic only from the one before it.</li>
+        <li>The database password was kept in Secrets Manager, not in the code.</li>
+        <li>SSH was closed, and the servers had no key pair.</li>
+      </ul>
+    </section>
+
+    <section>
+      <h2>What I learned</h2>
+      <p>Ports must match at every step. I first opened port 80 on the servers, but the app listens on 8080, so I corrected the rule before starting them.</p>
+      <p>This setup handles a failed server, not every failure. It has one database and one NAT gateway, so a production version would need a Multi-AZ database and a NAT gateway in each zone.</p>
+    </section>
+
+    <section>
+      <h2>About this project</h2>
+      <p>This was a guided, hands-on project. I started from prepared starter code, then set up and connected the AWS services and ran the failure test myself.</p>
+    </section>
+  </main>
+
+  <footer>
+    <p><a href="index.html">← Back to my resume</a></p>
+  </footer>
+</body>
+</html>
